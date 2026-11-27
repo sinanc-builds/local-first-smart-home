@@ -1,36 +1,68 @@
-# Local-first smart home with an AI assistant
+# Local-First Smart Home
 
-> Home automation that keeps working without AI, and an AI assistant that analyses, diagnoses and proposes – but changes nothing without approval.
+> A whole-house automation system that keeps working without the internet and without AI – and an AI assistant on top that reads, diagnoses and proposes, but changes nothing without approval.
+
+![Core](https://img.shields.io/badge/core-Home_Assistant-15202B?style=flat-square&logo=homeassistant&logoColor=white)
+![AI](https://img.shields.io/badge/AI-assistive,_via_MCP-15202B?style=flat-square)
+![Access](https://img.shields.io/badge/open_ports-0-C8102E?style=flat-square)
+
+<p align="center">
+  <img src="docs/architecture.svg" alt="Layered architecture: devices, network, local core, approval gate, AI assistant, interfaces" width="100%">
+</p>
 
 ## Why
-AI can make a smart home far easier to run, but it should never become the single point of failure, and it must never open the house to third parties.
+
+AI makes a smart home far easier to run and to fix. It must never become the single point of failure, and it must never open the house to anyone else. So the design starts from the opposite end: everything critical runs locally, and AI is an optional layer behind a gate.
 
 ## Principles
-1. **Automations run locally** – switches, blinds and lights work without the AI and without the internet.
-2. **The AI assists, it does not control** – it reads states, finds faults, explains and proposes changes.
-3. **Changes need approval** – configuration and automations change only after review.
-4. **Safety-critical devices are excluded** – they are never exposed to the AI.
-5. **No access for third parties** – no open ports, local network only, keys rotated.
 
-## Architecture
-```mermaid
-flowchart LR
-  D[Relays: lights, blinds] --> HA[Home Assistant, local]
-  HA --> A[Automations, local]
-  HA <--> M[MCP server: read + propose]
-  M <--> AI[AI assistant]
-  AI --> P[Change proposal]
-  P --> H{Human approval}
-  H -- approved --> HA
-```
+1. **Automations run locally.** Lights, blinds and heating work without AI and without the internet.
+2. **AI assists, it does not control.** It reads states, finds faults, explains behaviour and drafts changes.
+3. **Read first, switch later.** The AI connection starts read-only; switching is enabled per device only after a test phase.
+4. **Allow-list, not block-list.** The AI sees only the entities explicitly exposed to it. Safety-critical devices are never exposed.
+5. **Changes need approval.** Automations and configuration change only after review by a person.
+6. **No access for third parties.** Separate IoT network segment, zero open ports, remote access only through a private mesh VPN.
 
-## Roadmap
-1. Dashboards and local automations
-2. AI diagnostics and change proposals with approval
-3. 3D visualisation of the house
+## What the AI assistant does
 
-## Status
-Core setup running; AI assistant in design.
+| Task | Example | Mode |
+| --- | --- | --- |
+| Diagnose | "Why did the living-room blinds not close at sunset?" – traces the automation, the trigger and the device state | read |
+| Explain | Summarises what an automation does, in plain language | read |
+| Monitor | Flags devices that went unavailable, odd energy patterns, failed backups | read |
+| Propose | Drafts a new automation or a fix as YAML, with the reasoning | proposal |
+| Apply | Writes the approved change | only after approval |
+
+## 3D digital twin
+
+<p align="center">
+  <img src="docs/digital-twin.svg" alt="Pipeline from floor plan to a live 3D dashboard" width="100%">
+</p>
+
+The house is modelled in 3D from measured floor plans and shown as an interactive dashboard: rooms light up with their live state, a tap on a room opens its controls. The scene is exported per floor as glTF and rendered with React and Three.js; live states come from the Home Assistant WebSocket API. The same model drives the wall displays and the phone view. Classic card dashboards stay as a fast fallback.
+
+## Network and operations
+
+- **Segmentation:** IoT devices live in their own network segment; Home Assistant reaches them through one explicit rule.
+- **Inventory:** every device is named and has a reserved address – the basis for stable integrations.
+- **Remote access:** private mesh VPN only; no port forwarding, no vendor cloud remote access where it can be avoided.
+- **Backups:** Home Assistant backups land on the NAS and are copied encrypted offsite.
+- **Updates:** monthly, only after a successful backup.
+
+## Delivery
+
+| Phase | Scope | Done when |
+| --- | --- | --- |
+| 1 · Foundation | Device inventory, reserved addresses, IoT segment, backups | every device named, segmented and backed up |
+| 2 · Dashboards | Card dashboards for wall displays and phone | daily use without the vendor apps |
+| 3 · AI, read-only | MCP connection with allow-listed entities | the assistant diagnoses a real fault correctly |
+| 4 · AI, approved changes | Drafted automations applied after approval | three approved changes in production |
+| 5 · 3D twin | Live 3D dashboard of the house | the dashboard shows and switches the main rooms |
+
+## Part of
+
+The home layer of my [personal AI platform](https://github.com/sinanc-builds/personal-ai-platform).
 
 ## Licence
+
 MIT for configuration samples.
