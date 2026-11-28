@@ -2,9 +2,11 @@
 
 > A whole-house automation system that keeps working without the internet and without AI – and an AI assistant on top that reads, diagnoses and proposes, but changes nothing without approval.
 
+*Architecture and practice documentation of a setup I run every day. Configurations stay private; anonymised samples and example workflows will follow.*
+
 ![Core](https://img.shields.io/badge/core-Home_Assistant-15202B?style=flat-square&logo=homeassistant&logoColor=white)
 ![AI](https://img.shields.io/badge/AI-assistive,_via_MCP-15202B?style=flat-square)
-![Access](https://img.shields.io/badge/open_ports-0-C8102E?style=flat-square)
+![Access](https://img.shields.io/badge/inbound_port_forwarding-none-C8102E?style=flat-square)
 
 <p align="center">
   <img src="docs/architecture.svg" alt="Layered architecture: devices, network, local core, approval gate, AI assistant, interfaces" width="100%">
@@ -21,7 +23,7 @@ AI makes a smart home far easier to run and to fix. It must never become the sin
 3. **Read first, switch later.** The AI connection starts read-only; switching is enabled per device only after a test phase.
 4. **Allow-list, not block-list.** The AI sees only the entities explicitly exposed to it. Safety-critical devices are never exposed.
 5. **Changes need approval.** Automations and configuration change only after review by a person.
-6. **No access for third parties.** Separate IoT network segment, zero open ports, remote access only through a private mesh VPN.
+6. **No access for third parties.** Separate IoT network segment, no inbound port forwarding, remote access only through a private mesh VPN.
 
 ## What the AI assistant does
 
